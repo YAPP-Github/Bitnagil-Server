@@ -3,6 +3,7 @@ package bitnagil.auth.security;
 import bitnagil.auth.security.oauth2.CustomOAuth2UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.actuate.autoconfigure.security.servlet.EndpointRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -33,8 +34,7 @@ public class SecurityConfig {
         "/swagger-ui/**",
         "/v3/api-docs/**",
         "/api/v1/health-check",
-        "/api/v1/version/**",
-        "/api/v1/kpi/**"
+        "/api/v1/version/**"
     };
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -58,7 +58,8 @@ public class SecurityConfig {
                 .requestMatchers(PUBLIC_URLS).permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/api/v1/auth/agreements").hasRole("GUEST")
-                .requestMatchers("/actuator/**").permitAll()
+                // management.server.port를 분리하면 관리 포트로 들어온 요청에만 매칭되고, 서비스 포트의 /actuator는 막힌다.
+                .requestMatchers(EndpointRequest.toAnyEndpoint()).permitAll()
                 .requestMatchers(
                     "/api/v1/onboardings",
                     "/api/v2/onboardings",
@@ -67,7 +68,6 @@ public class SecurityConfig {
                     "/api/v1/users/infos"
                 ).hasAnyRole("USER", "ONBOARDING")
                 .requestMatchers("/**").hasRole("USER")
-                .requestMatchers("/actuator/prometheus").permitAll()
                 .anyRequest().authenticated()
             )
             .oauth2Login(oauth2 -> oauth2

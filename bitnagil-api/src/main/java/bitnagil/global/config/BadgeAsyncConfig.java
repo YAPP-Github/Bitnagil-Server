@@ -23,6 +23,9 @@ public class BadgeAsyncConfig {
         executor.setQueueCapacity(500);
         executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
         executor.setThreadNamePrefix("badge-async-");
+        // 배포로 종료될 때 진행 중이거나 큐에 남은 작업을 마칠 시간을 준다.
+        executor.setWaitForTasksToCompleteOnShutdown(true);
+        executor.setAwaitTerminationSeconds(20);
         executor.initialize();
         return executor;
     }

@@ -43,7 +43,10 @@ public class FileService {
         return responseMap;
     }
 
-    public String uploadBytes(String key, byte[] data, String contentType) {
+    /**
+     * 서버에서 만든 파일을 비공개로 업로드합니다. 공개 URL이 필요한 파일에는 사용하지 않습니다.
+     */
+    public void uploadPrivateBytes(String key, byte[] data, String contentType) {
         ObjectMetadata metadata = new ObjectMetadata();
         metadata.setContentLength(data.length);
         metadata.setContentType(contentType);
@@ -53,10 +56,9 @@ public class FileService {
                 key,
                 new ByteArrayInputStream(data),
                 metadata
-        ).withCannedAcl(CannedAccessControlList.PublicRead);
+        ).withCannedAcl(CannedAccessControlList.Private);
 
         amazonS3.putObject(request);
-        return amazonS3.getUrl(bucket, key).toString();
     }
 
     // S3 Presigned URL 생성

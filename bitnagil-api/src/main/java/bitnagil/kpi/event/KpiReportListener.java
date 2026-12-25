@@ -43,9 +43,9 @@ public class KpiReportListener {
             byte[] excelBytes = kpiExcelExporterService.exportMonthlyKpi(kpi);
             String fileName = "monthly-kpi-" + kpi.getTargetMonth() + ".xlsx";
             String key = "kpi/" + kpi.getTargetMonth() + "/" + fileName;
-            String s3Url = fileService.uploadBytes(key, excelBytes, EXCEL_CONTENT_TYPE);
+            fileService.uploadPrivateBytes(key, excelBytes, EXCEL_CONTENT_TYPE);
 
-            String comment = "Monthly KPI report\nS3 URL: " + s3Url;
+            String comment = "Monthly KPI report\nStorage key: " + key;
             SlackFileUploadOptions options = SlackFileUploadOptions.builder()
                     .botToken(slackBotToken)
                     .channelId(slackChannelId)

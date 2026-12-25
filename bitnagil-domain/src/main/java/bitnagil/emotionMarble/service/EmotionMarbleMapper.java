@@ -5,19 +5,24 @@ import bitnagil.emotionMarble.domain.enums.EmotionMarbleType;
 import bitnagil.emotionMarble.dto.response.EmotionMarbleDailyResponse;
 import bitnagil.emotionMarble.dto.response.EmotionMarbleTypeResponse;
 import bitnagil.emotionMarble.dto.response.EmotionMarbleTypeResponseV2;
+import bitnagil.storage.StorageUrlResolver;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
  * 감정구슬에 대한 가공된 데이터를 DTO로 변환하는 Mapper 클래스입니다.
  */
 @Component
+@RequiredArgsConstructor
 public class EmotionMarbleMapper {
+
+    private final StorageUrlResolver storageUrlResolver;
 
     public EmotionMarbleTypeResponse toEmotionMarbleTypeResponse(EmotionMarbleType emotionMarbleType) {
         return EmotionMarbleTypeResponse.builder()
                 .emotionMarbleName(emotionMarbleType.getDescription())
                 .emotionMarbleType(emotionMarbleType)
-                .imageUrl(emotionMarbleType.getMarbleImageUrl())
+                .imageUrl(storageUrlResolver.toPublicUrl(emotionMarbleType.getMarbleImageKey()))
                 .build();
     }
 
@@ -27,7 +32,7 @@ public class EmotionMarbleMapper {
         return EmotionMarbleTypeResponse.builder()
             .emotionMarbleType(emotionMarble == null ? null : emotionMarble.getEmotionMarbleType())
             .emotionMarbleName(emotionMarble == null ? null : emotionMarble.getEmotionMarbleType().getDescription())
-            .imageUrl(emotionMarble == null ? null :emotionMarble.getEmotionMarbleType().getHomeMarbleImageUrlV1())
+            .imageUrl(emotionMarble == null ? null : storageUrlResolver.toPublicUrl(emotionMarble.getEmotionMarbleType().getHomeMarbleImageKeyV1()))
             .build();
     }
 
@@ -35,7 +40,7 @@ public class EmotionMarbleMapper {
         return EmotionMarbleTypeResponseV2.builder()
                 .emotionMarbleType(emotionMarble == null ? null : emotionMarble.getEmotionMarbleType())
                 .emotionMarbleName(emotionMarble == null ? null : emotionMarble.getEmotionMarbleType().getDescription())
-                .imageUrl(emotionMarble == null ? null :emotionMarble.getEmotionMarbleType().getHomeMarbleImageUrlV2())
+                .imageUrl(emotionMarble == null ? null : storageUrlResolver.toPublicUrl(emotionMarble.getEmotionMarbleType().getHomeMarbleImageKeyV2()))
                 .emotionMarbleHomeMessage(emotionMarble == null ? null : emotionMarble.getEmotionMarbleType().getHomeMessage())
                 .build();
     }
@@ -47,7 +52,7 @@ public class EmotionMarbleMapper {
             .date(emotionMarble.getDate())
             .emotionMarbleType(emotionMarbleType)
             .emotionMarbleName(emotionMarbleType.getDescription())
-            .imageUrl(emotionMarbleType.getActivityLogImageUrl())
+            .imageUrl(storageUrlResolver.toPublicUrl(emotionMarbleType.getActivityLogImageKey()))
             .build();
     }
 }
