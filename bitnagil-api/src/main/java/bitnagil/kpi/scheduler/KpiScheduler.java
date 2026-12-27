@@ -20,8 +20,9 @@ public class KpiScheduler {
 
     /**
      * 매월 1일 00:10에 실행되어 전월 KPI를 계산·저장합니다.
+     * schedule.kpi-cron을 "-"로 설정하면 실행하지 않습니다.
      */
-    @Scheduled(cron = "0 10 0 1 * ?")
+    @Scheduled(cron = "${schedule.kpi-cron:0 10 0 1 * ?}")
     public void calculatePreviousMonthKpi() {
         YearMonth previousMonth = YearMonth.now().minusMonths(1);
         log.info("KPI 스케줄러 시작: 전월 {} 집계", previousMonth);

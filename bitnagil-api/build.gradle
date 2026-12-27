@@ -63,19 +63,22 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += ['-parameters']
 }
 
-processResources {
-    from('../config/local') {
-        include 'application-local.yml'
-        into ''
-    }
+// -PexternalConfig로 빌드하면 비밀값이 든 환경별 yml을 넣지 않는다. 실행할 때 /app에 마운트해서 쓴다.
+if (!project.hasProperty('externalConfig')) {
+    processResources {
+        from('../config/local') {
+            include 'application-local.yml'
+            into ''
+        }
 
-    from('../config/dev') {
-        include 'application-dev.yml'
-        into ''
-    }
+        from('../config/dev') {
+            include 'application-dev.yml'
+            into ''
+        }
 
-    from('../config/prod') {
-        include 'application-prod.yml'
-        into ''
+        from('../config/prod') {
+            include 'application-prod.yml'
+            into ''
+        }
     }
 }
