@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.lettuce.core.cluster.ClusterClientOptions;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -50,7 +51,36 @@ class ProdRedisConfigTest {
         assertThat(options.getTopologyRefreshOptions().getAdaptiveRefreshTriggers()).isNotEmpty();
     }
 
+    @Test
+    @DisplayName("standalone.node가 없으면 클러스터로 접속한다")
+    void usesClusterByDefault() {
+        LettuceConnectionFactory factory = connectionFactory(AWS);
+
+        assertThat(factory.getClusterConfiguration()).isNotNull();
+        assertThat(factory.getValidateConnection()).isFalse();
+    }
+
+    @Test
+    @DisplayName("standalone.node가 있으면 cluster 설정이 있어도 그 주소 한 곳에만 접속한다")
+    void usesStandaloneWhenConfigured() {
+        Map<String, Object> properties = new HashMap<>(NCP);
+        properties.put("spring.data.redis.standalone.node", "cache.example.com:6380");
+
+        LettuceConnectionFactory factory = connectionFactory(properties);
+
+        assertThat(factory.getClusterConfiguration()).isNull();
+        assertThat(factory.getHostName()).isEqualTo("cache.example.com");
+        assertThat(factory.getPort()).isEqualTo(6380);
+        assertThat(factory.getValidateConnection()).isTrue();
+        assertThat(factory.getClientConfiguration().isUseSsl()).isFalse();
+        assertThat(factory.getClientConfiguration().getCommandTimeout()).isEqualTo(Duration.ofSeconds(3));
+    }
+
     private LettuceClientConfiguration clientConfiguration(Map<String, Object> properties) {
+        return connectionFactory(properties).getClientConfiguration();
+    }
+
+    private LettuceConnectionFactory connectionFactory(Map<String, Object> properties) {
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
             context.getEnvironment().setActiveProfiles("prod");
             context.getEnvironment().getPropertySources().addFirst(new MapPropertySource("test", properties));
@@ -58,7 +88,7 @@ class ProdRedisConfigTest {
             context.register(ProdRedisConfig.class);
             context.getDefaultListableBeanFactory().setAllowBeanDefinitionOverriding(true);
             context.refresh();
-            return context.getBean(LettuceConnectionFactory.class).getClientConfiguration();
+            return context.getBean(LettuceConnectionFactory.class);
         }
     }
 }
